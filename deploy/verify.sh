@@ -14,7 +14,9 @@ if [[ ! -r "$APP_ENV_FILE" ]]; then
 fi
 
 compose(){
-	docker compose -p "$PROJECT" -f docker-compose.prod.yml "$@"
+	docker compose --env-file "$APP_ENV_FILE" \
+		-p "$PROJECT" \
+		-f docker-compose.prod.yml "$@"
 }
 
 cleanup(){

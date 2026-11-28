@@ -2,6 +2,10 @@
 source "$(dirname "$0")/common.sh"
 
 read_db_driver
+if ! db_running; then
+	echo "skip backup: database is not running" >&2
+	exit 0
+fi
 
 BACKUP_DIR=/var/backups/php-docflow
 mkdir -p "$BACKUP_DIR"
@@ -9,7 +13,7 @@ mkdir -p "$BACKUP_DIR"
 TS="$(date +%F_%H%M%S)"
 TMP="$(mktemp "$BACKUP_DIR/.db-$TS.XXXXXX")"
 
-dump_db() {
+dump_db(){
 	case "$DB_DRIVER" in
 		pgsql)
 			compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"'
