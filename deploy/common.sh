@@ -5,6 +5,7 @@ REPO=/srv/php-docflow
 APP_ENV=/etc/php-docflow/app.env
 COMPOSE_PROD="$REPO/docker-compose.prod.yml"
 COMPOSE_ENV=/etc/php-docflow/compose.env
+TAGS=/etc/php-docflow
 DEFAULT_IMAGE_TAG=dev
 DEFAULT_BIND_IP=127.0.0.1
 DEFAULT_PORT=8080
