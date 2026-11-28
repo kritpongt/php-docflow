@@ -8,7 +8,10 @@ if ! db_running; then
 fi
 
 BACKUP_DIR=/var/backups/php-docflow
-mkdir -p "$BACKUP_DIR"
+if [[ ! -r "$BACKUP_DIR" || ! -w "$BACKUP_DIR" ]]; then
+	echo "missing or not writable: $BACKUP_DIR" >&2
+	exit 1
+fi
 
 TS="$(date +%F_%H%M%S)"
 TMP="$(mktemp "$BACKUP_DIR/.db-$TS.XXXXXX")"
