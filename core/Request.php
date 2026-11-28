@@ -134,7 +134,7 @@ final class Request
 
 	public function all(): array
 	{
-		return $this->body;
+		return array_merge($this->body, $this->files);
 	}
 
 	public function header(string $name, ?string $default = null): ?string
