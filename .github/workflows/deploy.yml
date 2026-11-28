@@ -14,4 +14,6 @@ jobs:
     concurrency: { group: production-deploy, cancel-in-progress: false }
     steps:
       - name: Deploy on debian
-        run: bash /srv/php-docflow/deploy/deploy.sh "${GITHUB_SHA}"
+        run: git -C /srv/php-docflow fetch --prune origin
+        run: git -C /srv/php-docflow checkout --detach "${{ github.event.workflow_run.head_sha }}"
+        run: bash /srv/php-docflow/deploy/deploy.sh "${{ github.event.workflow_run.head_sha }}"
