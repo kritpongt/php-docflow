@@ -8,12 +8,21 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch == 'main'
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: [self-hosted, linux, x64, deploy]
     environment: production
     concurrency: { group: production-deploy, cancel-in-progress: false }
     steps:
       - name: Deploy on debian
-        run: git -C /srv/php-docflow fetch --prune origin
-        run: git -C /srv/php-docflow checkout --detach "${{ github.event.workflow_run.head_sha }}"
-        run: bash /srv/php-docflow/deploy/deploy.sh "${{ github.event.workflow_run.head_sha }}"
+        run: |
+          set -euo pipefail
+          REPO=/srv/php-docflow
+          if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
+            echo "refusing to deploy: $REPO has local changes" >&2
+            git -C "$REPO" status --short >&2
+            exit 1
+          fi
+          git -C /srv/php-docflow fetch --prune origin
+          git -C /srv/php-docflow checkout --detach "${{ github.event.workflow_run.head_sha }}"
+          bash /srv/php-docflow/deploy/deploy.sh "${{ github.event.workflow_run.head_sha }}"
